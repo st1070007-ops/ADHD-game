@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#30365f">
+<title>今天也要好好過｜ADHD 日常生存</title>
+<meta name="claude:search" content="手機直式的 ADHD 衛教小遊戲。在職場或校園地圖上用搖桿走動，靠近驚嘆號處理事件，顧好精力、專注、壓力與身體需求，撐完一天。俯視角生活模擬生存遊戲。">
+<style>
+:root{--navy:#30365f;--paper:#fffdf8;--cream:#f4f0e6;--yellow:#f6d98b;--ink:#252947;--muted:#6d738c;--line:#d8d9e4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2040;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;line-height:1.55;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}
+#app{position:relative;max-width:520px;margin:auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--cream)}
+.hidden{display:none!important}
+.screen{flex:1;overflow:auto;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px)}
+.screen h1{font-size:2.1rem;color:var(--navy);margin:8px 0;line-height:1.25}.screen h2{color:var(--navy);margin:6px 0}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--navy);color:#fff;padding:14px;font-weight:800;margin:10px 0}
+.btn.gold{background:var(--yellow);color:var(--ink)}.btn.light{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.mode{display:block;width:100%;text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.mode b{display:block;font-size:1.15rem}.small{font-size:.82rem;color:var(--muted)}
+#hud{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#clock{font-size:1.5rem;font-weight:900;font-variant-numeric:tabular-nums}
+#count{font-size:.8rem;opacity:.85}
+.icon{border:1px solid #ffffff55;background:none;color:#fff;border-radius:10px;padding:5px 10px;font-size:.8rem}
+#meters{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.m{font-size:.7rem}.m i{display:block;height:7px;background:#ffffff2e;border-radius:6px;overflow:hidden}.m i span{display:block;height:100%}
+#goal{background:#fff7df;border-bottom:1px solid #ecd89f;padding:6px 12px;font-size:.84rem;font-weight:700;min-height:34px}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#tools{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+#tools span{background:#fffdf8e8;border:1px solid var(--line);border-radius:99px;font-size:.72rem;padding:2px 9px}
+#toast{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 112px);margin:auto;width:fit-content;max-width:78%;background:#252947ee;color:#fff;border-radius:12px;padding:8px 14px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.show{opacity:1}
+#stick{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:#30365f26;border:2px solid #30365f66;pointer-events:none}
+#knob{position:absolute;left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:#30365fcc}
+#act{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:84px;height:84px;border-radius:50%;border:4px solid #fff;background:var(--yellow);font-weight:900;box-shadow:0 4px 12px #0004;font-size:.9rem;line-height:1.25}
+#act:disabled{background:#cfcfc8;color:#777}
+#draghint{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom) + 26px);font-size:.75rem;background:#fffdf8cc;padding:4px 10px;border-radius:99px;pointer-events:none}
+#back{position:absolute;inset:0;background:#171a2d99;display:flex;align-items:flex-end;z-index:20}
+#sheet{width:100%;max-height:92%;overflow:auto;background:var(--paper);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px)}
+#sheet h2{color:var(--navy);margin:4px 0 8px;font-size:1.25rem}
+.dialogue{background:#eef0f7;border-radius:13px;padding:12px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid #c6c9da;border-radius:13px;padding:12px;margin:9px 0}
+.opt small{display:block;color:var(--muted);margin-top:3px}
+.lesson{background:#fff5d9;border:1px solid #ecd28a;border-radius:13px;padding:12px;margin:10px 0;text-align:left}
+.delta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.delta span{border-radius:99px;padding:2px 10px;font-size:.8rem;background:#dcecdf}.delta span.bad{background:#f8e2df}
+</style>
+</head>
+<body>
+<div id="app">
+<section id="welcome" class="screen">
+ <div style="font-size:2.6rem">🌤️</div><p class="small">AN ADHD EVERYDAY STORY</p><h1>今天也要<br>好好過</h1>
+ <p>你是一位有 ADHD 的人。時間一直在走，事情一件件冒出來，身體也需要照顧。試著好好撐到一天結束。</p>
+ <div class="box"><b>怎麼玩</b><br>👆 在地圖任一處按住並滑動，就能走路<br>❗ 走到驚嘆號旁，按「互動」<br>⏱️ 每個選擇都會花時間<br>🧰 找到適合的支持方法，之後會比較輕鬆<br>🚰 記得喝水、上廁所<br>🤖 走道上的小幫手可以回答問題（不花時間）</div>
+ <button class="btn gold" id="startBtn">開始今天 →</button>
+ <p class="small">本遊戲用於衛教與議題討論，不是診斷工具。數值是為了遊戲而簡化，角色經驗不代表每位有 ADHD 的人。</p>
+</section>
+
+<section id="modes" class="screen hidden">
+ <p class="small">CHOOSE YOUR DAY</p><h2>今天想過哪一種生活？</h2>
+ <button class="mode" data-mode="work"><b>💼 職場生活</b>ADHD 成人上班族：找東西、開會、趕報告，還有同事的眼光。</button>
+ <button class="mode" data-mode="school"><b>🎒 校園生活</b>ADHD 大學生：趕課、分組、自習，還有時間管理與人際互動。</button>
+ <button class="btn light" id="homeBtn">返回</button>
+</section>
+
+<section id="game" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+ <div id="hud"><div class="row"><div><span id="clock">08:00</span> <span id="count"></span></div><button class="icon" id="menuBtn">⏸ 暫停</button></div><div id="meters"></div></div>
+ <div id="goal"></div>
+ <div id="stage">
+  <canvas id="cv" aria-label="遊戲地圖"></canvas>
+  <div id="tools"></div><div id="toast"></div>
+  <div id="stick" class="hidden"><div id="knob"></div></div>
+  <div id="draghint">按住滑動來走路</div>
+  <button id="act" disabled>互動</button>
+ </div>
+</section>
+
+<section id="ending" class="screen hidden"></section>
+<div id="back" class="hidden"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SUP={list:['📝','待辦清單','地圖上會有箭頭指向下一件事'],alarm:['⏰','手機提醒','行程和身體需求會主動提醒你'],note:['📌','便利貼','不容易忘記自己正要做什麼'],ear:['🎧','耳塞與勿擾','專注下降變慢，通知變少'],ally:['🤝','支持夥伴','壓力累積變少']};
+
+/* 主線：[回應, 回饋, {t分鐘,e精力,f專注,s壓力}, 支持工具] */
+const MAIN={
+work:[
+ {at:510,room:0,icon:'🪪',task:'整理今天的工作',who:'自己',title:'一早就找不到東西',story:'你坐到位置上準備開始工作，卻發現識別證不在包包裡，桌面上還有昨天沒整理的文件。你明明記得自己有收好。',opts:[
+  ['把桌面和包包分區檢查，再設一個固定放識別證的位置。','用外部線索協助記憶，建立固定位置能減少每天重新搜尋的負擔。',{t:25,e:-6,f:5,s:-5},'list'],
+  ['覺得自己真的很糟，怎麼連這種事都做不好。','忘記事情不等於不在乎，也不等於能力不好。找出可行的支持策略，比自我責備更有幫助。',{t:30,e:-12,f:-12,s:18}],
+  ['先不管，等一下再說。','暫時擱置可能讓事情更急迫。把任務拆小並設定提醒，能讓下一步更明確。',{t:5,e:0,f:-8,s:12}]],
+  lesson:'不只是粗心',teach:'ADHD 可能影響工作記憶、組織與規劃等執行功能。忘記物品不等於不在乎；固定收納位置、清單與提醒工具都是可能的外部支持。'},
+ {at:570,room:1,icon:'👔',task:'參加部門會議',who:'主管',title:'話還沒聽完，你已經插話',story:'主管正在說明專案進度。你突然想到一個重要補充，擔心等一下會忘記，便直接打斷。主管停下來看著你：「可以等我講完嗎？」',opts:[
+  ['把想法記在便條紙上，等主管說完再提出。','先記下來能降低「怕忘記所以立刻說」的壓力，也保留參與討論的機會。',{t:45,e:-10,f:-6,s:-3},'note'],
+  ['覺得自己很沒禮貌，整場會議都不再發言。','一次互動不代表你就是沒禮貌的人。理解衝動反應的困難，也能練習適合自己的溝通方式。',{t:45,e:-12,f:-15,s:15}],
+  ['回主管：「我只是怕忘記，不然你等我講完。」','說明自己的狀況有幫助，但也可以同時顧及對話順序，找彼此都能接受的方式。',{t:40,e:-8,f:-6,s:14}]],
+  lesson:'成人也可能有衝動症狀',teach:'ADHD 不只發生在兒童，部分成人仍可能有注意力不集中或過動／衝動相關表現。理解症狀不代表忽略行為影響，而是一起找出可行的調整方式。'},
+ {at:720,room:2,icon:'🧑‍🤝‍🧑',task:'和同事閒聊',who:'同事小林',title:'「你是不是根本不想做？」',story:'小林提到你最近的報告進度比較慢，半開玩笑地說：「你是不是太懶了？事情一直拖。」你其實花了很多時間，但常常不知道該從哪一步開始。',opts:[
+  ['說明自己在啟動和安排任務上遇到困難，提出拆分工作的方式。','把困難具體化，有助於讓他人理解你需要的是清楚的步驟與支持，而不是一句「再努力」。',{t:30,e:-6,f:0,s:-8},'ally'],
+  ['怕被當成藉口，什麼都不說，自己承受。','不一定要向所有人揭露診斷，但可以選擇向信任的人說明工作需求。',{t:15,e:-10,f:-8,s:18}],
+  ['認定小林就是歧視，拒絕再合作。','對方的說法確實可能傷人，但先釐清彼此理解與需求，有時能讓合作回到具體問題。',{t:15,e:-10,f:-10,s:20}]],
+  lesson:'執行功能困難不等於不努力',teach:'執行功能包含啟動任務、規劃、排序、抑制干擾與持續完成等能力。外表看起來像拖延，不足以判斷一個人是否努力。任務拆解、明確期限與減少干擾可能有幫助。'},
+ {at:840,room:4,icon:'📊',task:'完成並提交報告',who:'專案夥伴',title:'訊息一直跳出來',story:'你正在整理報告，通訊軟體不斷跳出訊息，每次回來都要重新找剛剛做到哪裡。專案夥伴問：「你怎麼還沒完成？」',opts:[
+  ['關閉非必要通知，把報告拆成三個小步驟，逐一完成。','減少干擾並降低任務複雜度，能讓開始與持續工作更容易。',{t:70,e:-14,f:-10,s:-8},'ear'],
+  ['逼自己同時處理所有訊息和報告。','多工切換可能增加認知負荷，尤其當任務需要持續專注時。',{t:110,e:-25,f:-30,s:20}],
+  ['和夥伴確認優先順序，約定一段不被打擾的時間。','協調工作方式是合理的支持策略，讓團隊知道何時可以聯繫、何時需要專注。',{t:80,e:-12,f:-8,s:-10},'ally']],
+  lesson:'專注不是單靠意志力',teach:'注意力調節可能受到環境、任務特性與個人狀態影響。對部分 ADHD 者而言，頻繁切換任務會增加負擔。調整環境、拆解步驟與協調工作節奏都可能有幫助。'},
+ {at:1020,room:5,icon:'💬',task:'和同事閒聊',who:'同事',title:'「吃那個藥不是毒品嗎？」',story:'下班前，同事看到你按時服藥，問：「那個藥是不是毒品？吃久了會不會上癮？」你不確定該怎麼回答。',opts:[
+  ['說明藥物是經醫療專業人員評估後使用，有疑問可以詢問醫師。','正確的用藥資訊應由醫療專業人員依個人狀況說明，不能把處方藥直接等同毒品。',{t:15,e:-4,f:0,s:-6}],
+  ['為了避免被議論，決定自行停藥。','不要因他人評論自行停藥或調整劑量；有疑慮應和開立處方的醫療人員討論。',{t:10,e:-8,f:-25,s:20}],
+  ['告訴同事每個有 ADHD 的人都應該吃藥。','治療方式需要個別評估，每個人的選擇不一定相同。',{t:15,e:-6,f:0,s:6}]],
+  lesson:'破除藥物迷思',teach:'ADHD 治療可能包含藥物與非藥物介入，需由專業人員依個別需求評估。不要因傳言自行停藥或改變劑量；對療效、副作用或風險有疑問，應向醫療人員詢問。'}
+],
+school:[
+ {at:500,room:0,icon:'🏃',task:'趕上早上的必修課',who:'同學',title:'明明設了鬧鐘，還是差點遲到',story:'早上本來只想再確認一下課堂資料，結果不知不覺花了很多時間。到教室才發現差點遲到，還忘了帶課本。同學說：「你每次都這樣，也太散漫了吧。」',opts:[
+  ['把出門流程寫成簡短清單，課本前一晚放進包包。','把要記得的步驟外部化，可以減少早晨同時處理多件事的負擔。',{t:35,e:-6,f:0,s:-5},'alarm'],
+  ['告訴自己下次一定要更自律，不需要其他方法。','單靠提醒自己「要自律」不一定能解決執行上的困難；具體可執行的策略通常更有幫助。',{t:35,e:-10,f:-8,s:14}],
+  ['向同學說明自己正在嘗試調整時間管理方式。','要不要分享診斷是個人決定，但可以向信任的人說明實際需要的協助。',{t:40,e:-7,f:0,s:-6},'ally']],
+  lesson:'時間管理困難不等於散漫',teach:'部分 ADHD 者在時間估計、任務轉換、規劃與啟動上可能遇到困難。行事曆、倒數提醒、固定出門流程與預先準備物品，能提供外部支持。'},
+ {at:630,room:1,icon:'💬',task:'參加小組報告討論',who:'組員',title:'腦中有很多想法',story:'組員正在分配報告工作。你想到很多點子，忍不住接連提出，卻還沒聽完別人的意見。組員皺眉說：「你可不可以先聽別人講？」',opts:[
+  ['先把點子記下來，等每個人說完再一起討論。','記錄想法可以保留創意，也能協助自己練習等待與輪流發言。',{t:45,e:-10,f:-6,s:-4},'note'],
+  ['乾脆不再提供任何意見。','遇到互動困難不代表必須退出合作；明確的討論規則能讓每個人都有空間。',{t:45,e:-10,f:-14,s:16}],
+  ['提議每個人輪流發言，並把想法寫在共用文件。','具體的討論流程能降低抑制與記憶負擔，也讓團隊合作更清楚。',{t:50,e:-8,f:-4,s:-8},'note']],
+  lesson:'衝動表現不等於故意搗蛋',teach:'部分 ADHD 者可能在抑制反應、等待輪流或調節發言上遇到困難。這不代表故意不尊重別人；清楚的輪流規則、筆記與共用文件能提供支持。'},
+ {at:720,room:2,icon:'🍱',task:'和朋友吃午餐',who:'朋友小安',title:'朋友以為你沒有在聽',story:'朋友跟你說一件重要的事，但餐廳很吵，旁邊又有人經過。你幾次沒接到話，朋友有點失落：「你是不是根本沒在聽我說話？」',opts:[
+  ['坦白說環境聲音讓你難以跟上，問能不能換到安靜一點的位置。','說明當下的注意力困難並調整環境，比被解讀成不在乎更貼近實際需求。',{t:40,e:8,f:8,s:-8},'ear'],
+  ['假裝自己都有聽到，不再追問。','假裝理解可能讓誤會累積。適度確認訊息，是維持溝通品質的方法。',{t:30,e:-4,f:-8,s:14}],
+  ['請朋友把重要的事用訊息再傳一次。','文字訊息可以作為口語資訊的補充，幫助整理與回想，但仍需尊重雙方的溝通習慣。',{t:30,e:4,f:0,s:-2}]],
+  lesson:'注意力波動不代表不在乎',teach:'注意力表現會受到環境刺激、疲勞與任務特性影響。沒有接到話不必然代表不重視對方。降低背景干擾、確認訊息或使用文字補充，都可能改善溝通。'},
+ {at:840,room:4,icon:'💻',task:'開始並完成課堂作業',who:'自己',title:'坐了半小時，作業還沒開始',story:'你打開筆電，作業要求有好幾個部分，不知道從哪裡開始。你整理桌面、查資料、看通知，半小時過去，文件仍一片空白。',opts:[
+  ['把作業拆成「開文件、列三個標題、找一篇資料」等小步驟。','把抽象的大任務拆成可立即執行的小步驟，有助於降低啟動門檻。',{t:80,e:-14,f:-10,s:-10},'list'],
+  ['等到有動力時再開始。','等待動力可能讓任務越來越接近期限。先做一個很小的起步動作，常比等完整動力更可行。',{t:120,e:-10,f:-20,s:22}],
+  ['找同學一起安靜自習，約定各自完成一個小目標。','同儕陪伴有時能提供結構與外部提醒，但是否有效因人而異。',{t:90,e:-12,f:-6,s:-8},'ally']],
+  lesson:'任務啟動困難不等於懶惰',teach:'執行功能困難可能影響任務啟動、規劃與持續完成。把任務拆成小步驟、設定短時間目標、與同儕共同自習，都是可以嘗試的支持方式。'},
+ {at:960,room:5,icon:'👩‍🏫',task:'找導師聊聊',who:'導師',title:'「你是不是只是不夠認真？」',story:'導師注意到你最近幾次作業延遲，問是不是時間安排不夠認真。你想解釋自己其實花了很多時間，但在規劃與開始任務上常卡住。',opts:[
+  ['說明具體困難，和導師討論明確期限、分段提醒等方法。','具體描述困難與可行支持，比只說「我會更努力」更容易形成合作方案。',{t:30,e:-6,f:0,s:-14},'alarm'],
+  ['覺得說了也沒用，直接拒絕所有協助。','要不要接受協助由你決定；但可以先了解有哪些支持選項，再選適合自己的。',{t:10,e:-8,f:-6,s:16}],
+  ['要求導師替你完成所有作業。','支持不等於取代個人責任。合理調整是協助你更能參與和完成學習，而不是取消學習目標。',{t:20,e:-6,f:0,s:14}]],
+  lesson:'需要支持不等於沒有能力',teach:'ADHD 的困難與能力不能畫上等號。適當支持可能包含清楚的任務要求、分段期限、提醒、降低不必要干擾，或依校方制度洽詢相關資源。'}
+]};
+
+/* 有約人的行程：[對方, 遲一點, 遲很久, 沒出現] */
+const DATE={
+work:{1:['主管','「會議已經開始了，下次請準時。」','主管臉色很沉：「全部的人都在等你。你知道這樣很影響大家嗎？」','「整場會議都沒看到你，也沒收到任何訊息。下班前來找我一下。」'],
+ 3:['專案夥伴','「不是說好兩點嗎？我等你一下了。」','「我後面的工作全卡住了！要晚到至少先講一聲吧？」','「報告一直沒交，我只能自己跟主管解釋。我真的很生氣。」']},
+school:{0:{quiet:true},
+ 1:['組員','「我們約十點半耶，剛剛在等你。」','組員很不高興：「每次都要等你，大家的時間不是時間嗎？」','「你整場討論都沒來，訊息也不回。你的部分我們要怎麼辦？」'],
+ 2:['小安','「你好慢喔，我都快吃完了。」','小安悶悶地說：「我等到菜都涼了，你是不是忘記我們有約？」','小安傳訊息：「我一個人吃完了。下次不想來就直接說。」'],
+ 4:['導師','「你遲到了，我們時間會比較短。」','導師皺眉：「我特地空出時間等你，至少應該先告知我。」','「約好的時間你沒有出現。想談的話，請重新跟我約。」']}
+};
+function lateTalk(i,late){
+ const d=DATE[S.mode][i];S.main[i].greeted=true;S.late++;
+ const bad=late>30;apply({s:bad?12:6},true);
+ sheet(`<div class="small">你遲到了 ${Math.round(late)} 分鐘</div><h2>${d[0]}${bad?'生氣了':'不太高興'}</h2><div class="dialogue">😠 <b>${d[0]}</b><br>${d[bad?2:1]}</div><p><b>你會怎麼回應？</b></p>`);
+ [['先道歉，簡短說明，並說現在可以怎麼補上。','對方不一定馬上氣消，但知道你有把這件事當一回事。',{t:5,s:-4}],
+  ['「我有 ADHD 啊，我也不是故意的。」','ADHD 可以解釋困難，但不會讓對方的等待消失。說明之後，仍需要一起想補救方法。',{t:5,s:10}],
+  ['一直道歉，說自己真的很糟糕。','對方反而不知道怎麼接話，你也更難專心在接下來的事。',{t:10,f:-10,s:12}]]
+ .sort(()=>Math.random()-.5).forEach(o=>button(o[0],'opt',()=>{apply(o[2]);
+  sheet(`<h2>${o[0]}</h2><p>${o[1]}</p><div class="lesson">下次可以試試：出發時間前設提醒，發現會晚到就先傳訊息。</div>`);
+  button('進入正題','btn',()=>openEvent('main',i))}));
+}
+
+/* 有約的行程，表定時間前 5 分鐘才能開始 */
+const early=i=>!!DATE[S.mode][i]&&S.time<MAIN[S.mode][i].at-5;
+
+/* 突發事件：[回應, 回饋, 影響, 工具] */
+const O=(a,b,c,d)=>[a,b,c,d];
+const COMMON=[
+ {icon:'💡',title:'突然想到一個超棒的點子',story:'你現在超想立刻查資料研究它。',opts:[O('寫進「之後再看」清單，先回到手邊的事。','點子保住了，注意力也拉得回來。',{t:5,f:5,s:-2},'note'),O('就查一下下。','回過神來，已經過了一個多小時。',{t:75,e:-8,f:-10,s:10})]},
+ {icon:'🌀',title:'越做越停不下來',story:'你在整理一個不急的小檔案，整個人陷進去了。',opts:[O('設一個 5 分鐘鬧鐘，響了就停。','外部提醒幫你從過度專注中抽身。',{t:10,f:5},'alarm'),O('做完再說，反正快好了。','「快好了」又花了一個小時，身體的訊號也被忽略。',{t:60,e:-10,s:8,w:-20,b:20})]},
+ {icon:'😤',title:'臨時被改時間',story:'原本排好的事突然被改掉，一股煩躁衝上來。',opts:[O('先深呼吸、喝口水，再重排順序。','給情緒一點緩衝，比較能想清楚下一步。',{t:10,s:-8,w:10,b:8}),O('立刻回一句很衝的話。','話送出後你一直在想，心情更亂了。',{t:5,e:-6,f:-10,s:15})]},
+ {icon:'🔑',title:'鑰匙呢？',story:'你摸了摸口袋，鑰匙不見了。',opts:[O('沿著剛才的路線找，找到後掛回固定位置。','固定位置讓下次少找一次。',{t:15,e:-4,s:-3}),O('整個包包倒出來亂翻。','找到了，但桌面大爆炸。',{t:25,e:-10,f:-8,s:10})]}
+];
+const SIDE={
+work:[...COMMON,
+ {icon:'📨',title:'「這個可以順便幫忙嗎？」',story:'同事丟來一件臨時工作，你反射性想說好。',opts:[O('先看行程，回覆什麼時候能做。','停一下再答應，避免事情越疊越多。',{t:10,s:-3}),O('「好啊沒問題！」','答應得很快，待辦也長得很快。',{t:35,e:-12,f:-8,s:14})]},
+ {icon:'🧾',title:'報帳期限是今天',story:'發票散在包包各處，你完全忘了這件事。',opts:[O('先做最小一步：把發票集中到一個信封。','起步之後就比較做得下去。',{t:20,e:-5,s:-4},'list'),O('假裝沒看到。','它一直在腦中佔位置。',{t:0,f:-10,s:15})]}
+],
+school:[...COMMON,
+ {icon:'📢',title:'報告改成今天交初稿',story:'群組突然跳出公告，你的腦袋一片空白。',opts:[O('先列出三個標題，剩下的再補。','粗略的開始也算開始。',{t:30,e:-8,f:-6,s:-3},'list'),O('焦慮地一直重看公告。','時間過去了，文件還是空的。',{t:30,e:-8,f:-10,s:16})]},
+ {icon:'🎮',title:'朋友揪你現在打一場',story:'「一場就好啦！」',opts:[O('約在作業後，當作完成的獎勵。','把想做的事排到後面，也給自己期待。',{t:5,s:-5,f:4}),O('好，就一場。','一場變成四場。',{t:80,e:-6,f:-12,s:12})]}
+]};
+
+const ROOMS={work:[['我的座位','#e8dcc4','🖥️'],['會議室','#d7e0ee','📋'],['茶水間','#e4ead6','☕'],['廁所','#dbe9ec','🧻'],['專案區','#eadfe6','🗂️'],['休息花園','#cfe3c3','🌳']],
+ school:[['教學大樓','#e8dcc4','🏫'],['系館','#d7e0ee','🧑‍💻'],['學生餐廳','#f0e0c8','🍜'],['廁所','#dbe9ec','🧻'],['圖書館','#eadfe6','📚'],['中庭','#cfe3c3','🌳']]};
+const W=640,H=980,cv=$('cv'),cx=cv.getContext('2d');
+const RECT=i=>({x:i%2?380:20,y:20+Math.floor(i/2)*310,w:240,h:290});
+const SPOT=i=>{const r=RECT(i);return{x:r.x+(i%2?150:90),y:r.y+110}};
+/* 牆與傢俱 */
+const WALLS=[[0,0,W,20],[0,H-20,W,20],[0,0,20,H],[W-20,0,20,H]];
+for(let i=0;i<6;i++){const r=RECT(i),inner=i%2?r.x:r.x+r.w-10;
+ WALLS.push([r.x,r.y,r.w,10],[r.x,r.y+r.h-10,r.w,10],[inner,r.y,10,95],[inner,r.y+195,10,95]);
+ if(!(i%2))WALLS.push([r.x,r.y,10,r.h]);else WALLS.push([r.x+r.w-10,r.y,10,r.h]);}
+/* 預設問答小幫手 */
+const QA=[
+ ['ADHD 是什麼？','ADHD（注意力不足過動症）常見的表現包含注意力不集中、過動或衝動。有些人長大後仍會持續，成人也可能在組織、規劃和時間管理上遇到困難。'],
+ ['是不是懶惰或不認真？','不能只從結果判斷。開始做事、排順序、持續完成對有些人特別費力，外表看起來像拖延，不代表沒有努力。'],
+ ['ADHD 的藥是毒品嗎？會上癮嗎？','治療用藥是經醫師診斷後開立的合法藥物，部分屬於管制藥品，和自行取得或濫用不同。請依醫囑使用，擔心成癮或副作用可以直接問醫師，不要自行停藥、加量或分給別人。'],
+ ['吃藥可能有什麼副作用？','常被提到的是影響食慾和睡眠，實際情況因人、因藥而異。有任何不舒服，請告訴開藥的醫師或藥師。'],
+ ['只能靠吃藥嗎？','治療方式需要個別評估。除了藥物，也有認知行為治療、時間管理練習、環境調整等做法。'],
+ ['覺得自己可能有 ADHD 怎麼辦？','可以到身心科或精神科評估。分心也可能和焦慮、憂鬱、睡眠等原因有關，網路量表不能代替診斷。學生也可以先找學校的諮商輔導單位。'],
+ ['身邊的人可以怎麼幫忙？','把要求說清楚、分段訂期限、用文字補充重點、約定提醒方式。先問對方需要什麼，也可以誠實說出自己受到的影響。']
+];
+function helper(){
+ sheet('<h2>🤖 小幫手</h2><p>想知道什麼？點一個問題。</p>');
+ QA.forEach(([q,a])=>button(q,'opt',()=>{sheet(`<h2>${q}</h2><div class="dialogue">${a}</div><p class="small">這是預先寫好的衛教內容，不能代替醫療專業人員的評估。</p>`);button('問別的問題','btn',helper);button(state==='end'?'回到結局':'回到遊戲','btn light',()=>{closeSheet();checkEnd()})}));
+ button(state==='end'?'回到結局':'回到遊戲','btn light',()=>{closeSheet();checkEnd()});
+}
+const STATIONS=[{x:320,y:640,icon:'🤖',name:'小幫手',use:helper},{room:2,x:70,y:560,icon:'🚰',name:'喝水',use(){if(S.w>90){toast('現在不太渴');return}apply({t:5,w:40,b:22,f:4},true);toast('喝了水 💧')}},
+ {room:3,x:570,y:560,icon:'🚽',name:'上廁所',use(){if(S.b<20){toast('現在還不想上');return}S.b=0;apply({t:8},true);toast('舒服多了')}},
+ {room:5,x:560,y:850,icon:'🪑',name:'休息',use(){if(S.rest>=3){toast('今天休息夠多次了');return}S.rest++;apply({t:20,e:15,f:18,s:-14},true);toast('休息 20 分鐘，緩過來了')}}];
+
+let S=null,state='menu',joy=null,keys={},last=0,near=null,toastTimer;
+const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
+const clamp=v=>Math.max(0,Math.min(100,v));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function show(id){['welcome','modes','game','ending'].forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function sheet(html){$('sheet').innerHTML=html;$('back').classList.remove('hidden');$('sheet').scrollTop=0;joy=null;keys={};$('stick').classList.add('hidden')}
+function closeSheet(){$('back').classList.add('hidden')}
+function button(label,cls,fn){const b=document.createElement('button');b.className=cls;b.innerHTML=label;b.onclick=fn;$('sheet').appendChild(b);return b}
+
+function begin(mode){
+ S={mode,time:mode==='work'?490:495,x:320,y:920,e:100,f:80,s:15,w:70,b:15,rest:0,sup:[],lessons:[],
+  main:MAIN[mode].map(m=>({state:'wait'})),side:[],pool:[...SIDE[mode]].sort(()=>Math.random()-.5),nextSide:mode==='work'?490:495,nextPhone:600,nextForget:660,warned:{},forced:0,doneSide:0,late:0,stood:[]};
+ /* 提醒類事件排第一個 */
+ S.pool.unshift({icon:'📱',title:'行事曆跳出「要不要設定提醒？」',story:'今天事情很多，你覺得自己應該記得住。',opts:[O('花幾分鐘把今天的時間點都設好提醒。','提醒替你盯著時間，不用全靠腦袋。',{t:10,s:-4},'alarm'),O('不用啦，我記得住。','腦袋要同時記很多事，心裡一直不踏實。',{t:0,f:-6,s:6})]});
+ state='play';show('game');closeSheet();resize();renderHud();
+ sheet(`<h2>${mode==='work'?'星期一，08:10':'有必修課的一天，08:15'}</h2><p>${mode==='work'?'你昨晚已經把工作排進行事曆，但早上還是有好幾件事等著你。':'早上有必修課、下午要交作業，還有小組報告。行程都寫在手機裡了，但一天總比預期複雜。'}</p><div class="box">右下角「互動」可以處理身邊的 ❗、喝水、上廁所和休息。有約人的行程遲到超過 10 分鐘，對方會不高興；超過兩小時就算放鴿子。有約的行程要到表定時間前 5 分鐘才能開始。</div>`);
+ button('出發','btn gold',closeSheet);
+}
+
+function apply(d,silent){
+ let {t=0,e=0,f=0,s=0,w=0,b=0}=d;
+ if(s>0&&S.sup.includes('ally'))s=Math.round(s*.7);
+ S.e=clamp(S.e+e);S.f=clamp(S.f+f);S.s=clamp(S.s+s);S.w=clamp(S.w+w);S.b=clamp(S.b+b);
+ pass(t);renderHud();
+}
+function pass(min){
+ const fd=S.sup.includes('ear')?.5:1;
+ S.time+=min;S.w=clamp(S.w-min*.13);S.b=clamp(S.b+min*.11);
+ S.f=clamp(S.f-min*.04*fd);S.e=clamp(S.e-min*(S.w<20?.09:.035));
+ if(S.w<20||S.b>85)S.s=clamp(S.s+min*.08);
+}
+function grant(k){if(k&&!S.sup.includes(k)){S.sup.push(k);return true}return false}
+
+function openEvent(kind,ref){
+ if(kind==='main'&&DATE[S.mode][ref]&&!S.main[ref].greeted){const late=S.time-MAIN[S.mode][ref].at;if(late>10){
+   if(!DATE[S.mode][ref].quiet){lateTalk(ref,late);return}
+   S.main[ref].greeted=true;S.late++;apply({f:-8,s:4},true);toast('🚪 從後門悄悄坐下，前面講的沒聽到')}}
+ const ev=kind==='main'?MAIN[S.mode][ref]:ref.ev;
+ const head=kind==='main'?`${fmt(ev.at)}｜${ROOMS[S.mode][ev.room][0]}`:'突發狀況';
+ const slow=S.f<25;
+ sheet(`<div class="small">${head}</div><h2>${ev.title}</h2><div class="dialogue">${ev.icon} ${ev.who&&ev.who!=='自己'?'<b>'+ev.who+'</b><br>':''}${ev.story}</div>${slow?'<p class="small">😵 專注力很低，做事要多花一半時間。</p>':''}<p><b>你會怎麼做？</b></p>`);
+ [...ev.opts].sort(()=>Math.random()-.5).forEach(o=>{
+  const t=Math.round((o[2].t||0)*(slow?1.5:1));
+  button(`${o[0]}<small>⏱ 約 ${t} 分鐘</small>`,'opt',()=>choose(kind,ref,ev,o,t));
+ });
+}
+function choose(kind,ref,ev,o,t){
+ const before={e:S.e,f:S.f,s:S.s};
+ if(kind==='main'){S.main[ref].state='done';S.lessons.push(ref)}else{S.side=S.side.filter(x=>x!==ref);S.doneSide++}
+ apply({...o[2],t});const got=grant(o[3]);renderHud();
+ const tags=[['精力','e',1],['專注','f',1],['壓力','s',-1]].map(([n,k,good])=>{const v=Math.round(S[k]-before[k]);return v?`<span class="${v*good<0?'bad':''}">${n} ${v>0?'+':''}${v}</span>`:''}).join('');
+ sheet(`<h2>${o[0]}</h2><p>${o[1]}</p><div class="delta">${tags}<span>⏱ ${t} 分鐘</span></div>${got?`<div class="lesson">🧰 <b>獲得支持工具：${SUP[o[3]][0]} ${SUP[o[3]][1]}</b><br>${SUP[o[3]][2]}</div>`:''}${kind==='main'?`<div class="lesson"><b>🔓 ${ev.lesson}</b><br>${ev.teach}</div>`:''}`);
+ button('繼續今天','btn',()=>{closeSheet();checkEnd()});
+}
+
+function phone(){
+ sheet(`<h2>📱 叮！有 3 則新通知</h2><p>只是看一下，應該很快吧？</p>`);
+ button('先不看，繼續走<small>要忍住也需要一點力氣</small>','opt',()=>{apply({f:-4});closeSheet();checkEnd()});
+ button('點開看一下<small>⏱ 不知道會多久</small>','opt',()=>{const t=20+Math.floor(Math.random()*30);apply({t,f:-12,s:6});closeSheet();toast(`滑著滑著，${t} 分鐘不見了`);checkEnd()});
+}
+
+function update(dt){
+ let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
+ if(joy){dx=joy.dx;dy=joy.dy}
+ const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}
+ const sp=(S.e<25?120:190)*dt;
+ if(!hit(S.x+dx*sp,S.y))S.x+=dx*sp;
+ if(!hit(S.x,S.y+dy*sp))S.y+=dy*sp;
+ const M=MAIN[S.mode];
+ const busy=S.side.length||S.main.some((m,i)=>m.state==='open'&&!early(i));
+ pass(dt*(busy?.9:4));
+ M.forEach((m,i)=>{const st=S.main[i];
+  if(st.state==='wait'&&S.time>=m.at-20){st.state='open';st.until=Math.max(m.at,S.time)+120;toast(`❗ ${fmt(m.at)} ${m.task}（${ROOMS[S.mode][m.room][0]}）`)}
+  if(st.state==='open'&&S.time>st.until){st.state='missed';S.s=clamp(S.s+18);const d=DATE[S.mode][i];if(d&&d.quiet){toast('📋 這堂課缺席了，內容得自己補')}else if(d)S.stood.push(i);else toast(`😣 錯過了：${m.task}`)}
+  if(st.state==='open'&&S.sup.includes('alarm')&&S.time>=m.at&&!st.rang){st.rang=true;toast(`⏰ 時間到了：${m.task}`)}});
+ if(S.stood.length){const d=DATE[S.mode][S.stood.shift()];joy=null;sheet(`<h2>${d[0]}很生氣</h2><div class="dialogue">😡 <b>${d[0]}</b><br>${d[3]}</div><p class="small">可以之後主動聯絡、道歉，並約定補救方式。</p>`);button('知道了…','btn',()=>{closeSheet();checkEnd()});return}
+ S.side=S.side.filter(x=>{if(S.time<=x.until)return true;S.s=clamp(S.s+7);toast(`${x.ev.icon} 放著沒處理，心裡更亂了`);return false});
+ if(S.time>=S.nextSide&&S.time<1050){S.nextSide=S.time+55+Math.random()*30;
+  if(S.pool.length&&S.side.length<2){const ev=S.pool.shift();const rooms=[0,1,2,4,5].filter(r=>!S.side.some(x=>x.room===r));const room=pick(rooms),r=RECT(room);
+   S.side.push({ev,room,x:r.x+120,y:r.y+215,until:S.time+100});toast(`${ev.icon} 有突發狀況！（${ROOMS[S.mode][room][0]}）`)}}
+ if(S.sup.includes('alarm')){
+  if(S.w<30&&!S.warned.w){S.warned.w=1;toast('⏰ 提醒：該喝水了')}if(S.w>50)S.warned.w=0;
+  if(S.b>70&&!S.warned.b){S.warned.b=1;toast('⏰ 提醒：去一下廁所')}if(S.b<50)S.warned.b=0;}
+ if(S.b>=100){S.forced++;S.b=0;S.x=500;S.y=480;joy=null;$('stick').classList.add('hidden');apply({t:25,s:14,f:-10});
+  sheet(`<h2>🚽 忍不住了！</h2><p>你忙到忽略身體訊號，只好放下一切衝去廁所，花了 25 分鐘才回到狀態。</p>`);button('好…','btn',()=>{closeSheet();checkEnd()});return}
+ if(S.time>=S.nextPhone){S.nextPhone=S.time+(S.sup.includes('ear')?220:120)+Math.random()*60;if(S.time<1040){phone();return}}
+ if(S.time>=S.nextForget){S.nextForget=S.time+170;if(!S.sup.includes('note')){S.f=clamp(S.f-8);toast('🤔 咦…我剛剛是要去哪裡？')}}
+ checkEnd();
+}
+function hit(x,y){const r=14;return WALLS.some(([a,b,w,h])=>x+r>a&&x-r<a+w&&y+r>b&&y-r<b+h)}
+
+function findNear(){
+ let best=null,d=70;const test=(o,p)=>{const q=Math.hypot(S.x-p.x,S.y-p.y);if(q<d){d=q;best=o}};
+ S.main.forEach((m,i)=>{if(m.state==='open')test({type:'main',i,label:early(i)?'⏳<br>還沒開始':'❗<br>互動'},SPOT(MAIN[S.mode][i].room))});
+ S.side.forEach(x=>test({type:'side',x,label:'❗<br>處理'},x));
+ STATIONS.forEach(s=>test({type:'st',s,label:s.icon+'<br>'+s.name},s));
+ return best;
+}
+function act(){
+ if(state!=='play'||!$('back').classList.contains('hidden')||!near)return;
+ if(near.type==='main'){if(early(near.i))toast(`還沒開始，${fmt(MAIN[S.mode][near.i].at-5)} 之後才能進行`);else openEvent('main',near.i)}else if(near.type==='side')openEvent('side',near.x);else{near.s.use();checkEnd()}
+}
+
+function renderHud(){
+ $('clock').textContent=fmt(S.time);
+ $('count').textContent=`行程 ${S.main.filter(m=>m.state==='done').length}/5`;
+ $('meters').innerHTML=[['⚡精力',S.e,S.e<25],['🎯專注',S.f,S.f<25],['💢壓力',S.s,S.s>70],['💧水分',S.w,S.w<20],['🚽尿意',S.b,S.b>75]]
+  .map(([n,v,bad])=>`<div class="m">${n}<i><span style="width:${v}%;background:${bad?'#ff8b7b':'#f6d98b'}"></span></i></div>`).join('');
+ const i=nextMain();
+ $('goal').textContent=i<0?'今天的行程告一段落':`下一件：${fmt(MAIN[S.mode][i].at)}｜${ROOMS[S.mode][MAIN[S.mode][i].room][0]}・${MAIN[S.mode][i].task}`;
+ $('tools').innerHTML=S.sup.map(k=>`<span>${SUP[k][0]} ${SUP[k][1]}</span>`).join('');
+}
+function nextMain(){return S.main.findIndex(m=>m.state==='open'||m.state==='wait')}
+
+function checkEnd(){
+ if(state!=='play'||!$('back').classList.contains('hidden'))return;
+ if(S.s>=100)end('🫂','你需要先停下來','壓力滿出來了。今天先到這裡不是失敗，是身心在提醒你需要支持。');
+ else if(S.e<=0)end('🛌','電量用完，提早回家','你已經很努力了。下次試著安排休息、喝水，把事情拆小一點。');
+ else if(nextMain()<0){
+  const n=S.main.filter(m=>m.state==='done').length;
+  if(n===5&&S.s<70)end('🌇','平安'+(S.mode==='work'?'下班':'放學')+'！','五件事都處理完了。今天，辛苦了。');
+  else end('🌙','總算撐完這一天',n===5?'事情做完了，但身心繃得很緊。':'有些事沒趕上，明天可以換個方法再試。');
+ }
+}
+function end(icon,title,text){
+ state='end';show('ending');
+ const M=MAIN[S.mode];
+ $('ending').innerHTML=`<div style="font-size:3rem;text-align:center">${icon}</div><h2 style="text-align:center">${title}</h2><p>${text}</p>
+ <div class="box">重要行程 <b>${S.main.filter(m=>m.state==='done').length}/5</b><br>突發狀況 <b>${S.doneSide}</b> 件<br>剩餘精力 <b>${Math.round(S.e)}</b>　壓力 <b>${Math.round(S.s)}</b><br>遲到 <b>${S.late}</b> 次<br>緊急衝廁所 <b>${S.forced}</b> 次<br>支持工具 ${S.sup.map(k=>SUP[k][0]+SUP[k][1]).join('、')||'尚未找到'}</div>
+ <h2>衛教筆記</h2>${M.map((m,i)=>`<div class="lesson"><b>${S.lessons.includes(i)?'🔓':'📖'} ${m.lesson}</b><br>${m.teach}</div>`).join('')}
+ <div class="box"><b>離開遊戲前，想一想</b><br>我們是否曾經只看見一個人的行為結果，就認定他懶惰、粗心或不自律？如果多理解一步，能不能找到更有效的支持方式？</div>
+ <button class="btn" id="askEnd">🤖 問問小幫手</button><button class="btn gold" id="again">再過一天</button>`;
+ $('askEnd').onclick=helper;$('again').onclick=()=>{show('modes')};$('ending').scrollTop=0;
+}
+
+let dpr=1,vw=360,vh=500,zoom=1;
+function resize(){dpr=Math.min(devicePixelRatio||1,3);vw=cv.clientWidth||360;vh=cv.clientHeight||500;cv.width=vw*dpr;cv.height=vh*dpr;zoom=Math.min(1,vw/W)}
+addEventListener('resize',()=>{if(S)resize()});
+function txt(t,x,y,size,color='#252947',bold=700){cx.font=`${bold} ${size}px system-ui,"Noto Sans TC",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=color;cx.fillText(t,x,y)}
+function draw(now){
+ const sw=vw/zoom,sh=vh/zoom;
+ const camX=sw>=W?(W-sw)/2:Math.max(0,Math.min(W-sw,S.x-sw/2)),camY=sh>=H?(H-sh)/2:Math.max(0,Math.min(H-sh+110/zoom,S.y-sh/2));
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#8f9a84';cx.fillRect(0,0,vw,vh);
+ cx.setTransform(dpr*zoom,0,0,dpr*zoom,-camX*dpr*zoom,-camY*dpr*zoom);
+ cx.fillStyle='#f7f1df';cx.fillRect(0,0,W,H);
+ ROOMS[S.mode].forEach((room,i)=>{const r=RECT(i);cx.fillStyle=room[1];cx.fillRect(r.x,r.y,r.w,r.h);
+  cx.strokeStyle='#00000010';cx.lineWidth=1;for(let y=r.y+40;y<r.y+r.h;y+=40){cx.beginPath();cx.moveTo(r.x,y);cx.lineTo(r.x+r.w,y);cx.stroke()}
+  txt(room[0],r.x+r.w/2,r.y+34,26,'#4d536e',900);txt(room[2],r.x+(i%2?190:50),r.y+245,38)});
+ cx.fillStyle='#5d6384';WALLS.forEach(w=>cx.fillRect(...w));
+ STATIONS.forEach(s=>{cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x,s.y,24,0,7);cx.fill();txt(s.icon,s.x,s.y+1,26);txt(s.name,s.x,s.y+39,19)});
+ const bob=Math.sin(now/200)*4;
+ const mark=(p,icon,late,wait)=>{txt(icon,p.x,p.y,34);cx.fillStyle=wait?'#9a9a94':late?'#e2604f':'#f2b92e';cx.beginPath();cx.arc(p.x,p.y-38+bob,15,0,7);cx.fill();txt(wait?'…':'!',p.x,p.y-37+bob,21,'#fff',900)};
+ S.main.forEach((m,i)=>{if(m.state==='open')mark(SPOT(MAIN[S.mode][i].room),MAIN[S.mode][i].icon,S.time>m.until-60,early(i))});
+ S.side.forEach(x=>mark(x,x.ev.icon,false));
+ cx.fillStyle='#0002';cx.beginPath();cx.ellipse(S.x,S.y+17,16,6,0,0,7);cx.fill();
+ cx.fillStyle='#fff';cx.strokeStyle='#30365f';cx.lineWidth=4;cx.beginPath();cx.arc(S.x,S.y,19,0,7);cx.fill();cx.stroke();
+ txt(S.mode==='work'?'🧑':'🧑‍🎓',S.x,S.y+1,24);
+ const i=nextMain();
+ if(S.sup.includes('list')&&i>=0&&S.main[i].state==='open'){const p=SPOT(MAIN[S.mode][i].room),a=Math.atan2(p.y-S.y,p.x-S.x);
+  if(Math.hypot(p.x-S.x,p.y-S.y)>90){cx.save();cx.translate(S.x+Math.cos(a)*42,S.y+Math.sin(a)*42);cx.rotate(a);cx.fillStyle='#e2604f';cx.beginPath();cx.moveTo(13,0);cx.lineTo(-7,-10);cx.lineTo(-7,10);cx.fill();cx.restore()}}
+}
+let hudT=0;
+function loop(now){
+ const dt=Math.min(.05,(now-last)/1000||0);last=now;
+ if(state==='play'){
+  if($('back').classList.contains('hidden')&&!document.hidden)update(dt);
+  if(state==='play'){near=findNear();$('act').disabled=!near;$('act').innerHTML=near?near.label:'互動';draw(now);if(now-hudT>250){hudT=now;renderHud()}}
+ }
+ requestAnimationFrame(loop);
+}
+
+const stage=$('stage');
+stage.addEventListener('pointerdown',e=>{if(e.target!==cv||joy)return;const r=stage.getBoundingClientRect();joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId);
+ $('stick').style.left=e.clientX-r.left+'px';$('stick').style.top=e.clientY-r.top+'px';$('stick').classList.remove('hidden');$('knob').style.transform='';$('draghint').classList.add('hidden');e.preventDefault()});
+stage.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let x=(e.clientX-joy.ox)/40,y=(e.clientY-joy.oy)/40;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.dx=x;joy.dy=y;$('knob').style.transform=`translate(${x*32}px,${y*32}px)`});
+const release=e=>{if(joy&&e.pointerId===joy.id){joy=null;$('stick').classList.add('hidden')}};
+stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
+$('act').addEventListener('click',act);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(state!=='play')return;if(k==='e'){act();return}keys[k]=1;if(k.startsWith('arrow'))e.preventDefault()});
+addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);
+addEventListener('blur',()=>keys={});
+$('menuBtn').onclick=()=>{sheet(`<h2>暫停中</h2><p>按住地圖滑動走路；靠近 ❗、🚰、🚽、🪑 後按右下角按鈕。</p><div class="box">🧰 ${S.sup.map(k=>`${SUP[k][0]} <b>${SUP[k][1]}</b>：${SUP[k][2]}`).join('<br>')||'還沒有支持工具'}</div>`);button('繼續','btn',closeSheet);button('離開，重新選擇生活','btn light',()=>{state='menu';closeSheet();show('modes')})};
+$('startBtn').onclick=()=>show('modes');$('homeBtn').onclick=()=>show('welcome');
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>begin(b.dataset.mode));
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
